@@ -253,3 +253,43 @@ kbd {
 #restart-btn:hover {
   background: var(--restart-hover);
 }
+
+/* ---- Skins ---- */
+.skin-select {
+  background: var(--kbd-bg);
+  color: var(--text);
+  border: 1px solid var(--kbd-border);
+  border-radius: 6px;
+  padding: 3px 6px;
+  font-size: 12px;
+}
+
+[data-skin="neon"] {
+  --board-bg: #000000;
+  --board-border: #1d3a4a;
+  --grid-line: #14202a;
+}
+
+[data-skin="pastel"] {
+  --board-bg: #2b2733;
+  --board-border: #4a4258;
+  --grid-line: #3a3545;
+}
+
+[data-skin="pastel"][data-theme="light"] {
+  --board-bg: #fff8fb;
+  --board-border: #e3cfe0;
+  --grid-line: #f0e1e8;
+}
+
+[data-skin="pixel"] {
+  --board-bg: #14181f;
+  --board-border: #2c3644;
+  --grid-line: #232a35;
+}
+
+[data-skin="pixel"][data-theme="light"] {
+  --board-bg: #eef2e6;
+  --board-border: #b9c4a8;
+  --grid-line: #d3dcc4;
+}
