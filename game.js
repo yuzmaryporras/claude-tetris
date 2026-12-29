@@ -55,6 +55,7 @@ const themeToggle = document.getElementById('theme-toggle');
 
 const THEME_STORAGE_KEY = 'tetris-theme';
 
+let startLevel = 1;
 let board, current, next, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId;
 let gridLineColor;
 
@@ -137,10 +138,14 @@ function clearLines() {
   if (cleared) {
     lines += cleared;
     score += (LINE_SCORES[cleared] || 0) * level;
-    level = Math.floor(lines / LINES_PER_LEVEL) + 1;
-    dropInterval = Math.max(MIN_DROP_MS, BASE_DROP_MS - (level - 1) * SPEED_STEP_MS);
+    level = startLevel + Math.floor(lines / LINES_PER_LEVEL);
+    dropInterval = dropIntervalFor(level);
     updateHUD();
   }
+}
+
+function dropIntervalFor(lvl) {
+  return Math.max(MIN_DROP_MS, BASE_DROP_MS - (lvl - 1) * SPEED_STEP_MS);
 }
 
 function ghostY() {
@@ -261,12 +266,11 @@ function togglePause() {
   paused = !paused;
   if (!paused) {
     lastTime = performance.now();
+    PauseMenu.hide();
     loop(lastTime);
   } else {
     cancelAnimationFrame(animId);
-    overlayTitle.textContent = 'PAUSA';
-    overlayScore.textContent = '';
-    overlay.classList.remove('hidden');
+    PauseMenu.show();
   }
 }
 
@@ -291,22 +295,24 @@ function init() {
   board = createBoard();
   score = 0;
   lines = 0;
-  level = 1;
+  startLevel = PauseMenu.getStartLevel();
+  level = startLevel;
   paused = false;
   gameOver = false;
-  dropInterval = BASE_DROP_MS;
+  dropInterval = dropIntervalFor(level);
   dropAccum = 0;
   lastTime = performance.now();
   next = randomPiece();
   spawn();
   updateHUD();
   overlay.classList.add('hidden');
+  PauseMenu.hide();
   cancelAnimationFrame(animId);
   animId = requestAnimationFrame(loop);
 }
 
 document.addEventListener('keydown', e => {
-  if (e.code === 'KeyP') { togglePause(); return; }
+  if (e.code === 'KeyP' || e.code === 'Escape') { if (!e.repeat) togglePause(); return; }
   if (paused || gameOver) return;
   switch (e.code) {
     case 'ArrowLeft':
