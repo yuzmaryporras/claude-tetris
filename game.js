@@ -142,6 +142,7 @@ function clearLines() {
     dropInterval = dropIntervalFor(level);
     updateHUD();
   }
+  Records.registerLock(cleared);
 }
 
 function dropIntervalFor(lvl) {
@@ -259,6 +260,7 @@ function endGame() {
   overlayTitle.textContent = 'GAME OVER';
   overlayScore.textContent = `Puntuación: ${score.toLocaleString()}`;
   overlay.classList.remove('hidden');
+  Records.finishGame(score, lines, document.getElementById('overlay-records'));
 }
 
 function togglePause() {
@@ -299,6 +301,7 @@ function init() {
   level = startLevel;
   paused = false;
   gameOver = false;
+  Records.startGame();
   dropInterval = dropIntervalFor(level);
   dropAccum = 0;
   lastTime = performance.now();
@@ -339,4 +342,5 @@ document.addEventListener('keydown', e => {
 restartBtn.addEventListener('click', init);
 
 initTheme();
-init();
+// El juego espera al botón "Jugar" de la pantalla de inicio; mientras tanto el teclado no debe tocar piezas inexistentes.
+gameOver = true;
